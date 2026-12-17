@@ -32,6 +32,9 @@ async def test_write_access_is_explicit(mcp_client):
             "search_issues": True,
             "add_comment": False,
             "create_issue": False,
+            "get_page": True,
+            "search_pages": True,
+            "add_page_comment": False,
         }
     )
     assert not any(t.annotations.destructive_hint for t in tools)
@@ -39,7 +42,7 @@ async def test_write_access_is_explicit(mcp_client):
 
 async def test_injected_dependencies_never_reach_the_schema(mcp_client):
     for tool in await mcp_client.list_tools():
-        assert not {"jira", "settings", "http_client"} & set(tool.input_schema["properties"])
+        assert not {"jira", "confluence", "settings", "http_client"} & set(tool.input_schema["properties"])
         assert tool.output_schema is None
 
 
@@ -60,6 +63,20 @@ async def test_tool_schemas_match_snapshot(mcp_client):
                     "body": {"description": "Markdown text.", "maxLength": 30000, "minLength": 1, "type": "string"},
                 },
                 "required": ["issue_key", "body"],
+            },
+            "add_page_comment": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "page": {
+                        "description": "Page link as found in an issue or a page, or the numeric page id.",
+                        "maxLength": 2000,
+                        "minLength": 1,
+                        "type": "string",
+                    },
+                    "body": {"description": "Markdown text.", "maxLength": 30000, "minLength": 1, "type": "string"},
+                },
+                "required": ["page", "body"],
             },
             "create_issue": {
                 "type": "object",
@@ -145,6 +162,30 @@ async def test_tool_schemas_match_snapshot(mcp_client):
                 },
                 "required": ["issue_key"],
             },
+            "get_page": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "page": {
+                        "description": "Page link as found in an issue or a page, or the numeric page id.",
+                        "maxLength": 2000,
+                        "minLength": 1,
+                        "type": "string",
+                    },
+                    "part": {
+                        "default": 1,
+                        "description": "Which part of a long page to return.",
+                        "minimum": 1,
+                        "type": "integer",
+                    },
+                    "include_comments": {
+                        "default": True,
+                        "description": "Also return the page's comment threads (with part 1).",
+                        "type": "boolean",
+                    },
+                },
+                "required": ["page"],
+            },
             "search_issues": {
                 "type": "object",
                 "additionalProperties": False,
@@ -159,6 +200,21 @@ async def test_tool_schemas_match_snapshot(mcp_client):
                     },
                 },
                 "required": ["jql"],
+            },
+            "search_pages": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "cql": {"description": "CQL query.", "maxLength": 2000, "minLength": 1, "type": "string"},
+                    "max_results": {
+                        "default": 10,
+                        "description": "Number of results to return.",
+                        "maximum": 50,
+                        "minimum": 1,
+                        "type": "integer",
+                    },
+                },
+                "required": ["cql"],
             },
             "whoami": {"type": "object", "additionalProperties": False, "properties": {}},
         }

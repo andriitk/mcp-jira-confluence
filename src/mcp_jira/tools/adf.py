@@ -1,6 +1,7 @@
 """Atlassian Document Format <-> Markdown.
 
-`to_markdown` renders every ADF node Jira commonly produces; unknown nodes degrade to their text.
+`to_markdown` renders the ADF nodes Jira and Confluence commonly produce; unknown nodes degrade to their text,
+and macros leave a marker, so a reader knows that something is missing.
 `from_markdown` covers the Markdown subset an agent writes in comments: paragraphs, headings,
 lists (nested), code blocks, quotes, rules, **bold**, *italic*, ~~strike~~, `code`, links and bare URLs.
 """
@@ -50,7 +51,7 @@ def _block(node: Node, indent: str = "") -> str:
         case "rule":
             return "---"
         case "mediaSingle" | "mediaGroup":
-            return " ".join(_media(m) for m in content)
+            return " ".join(_media(m) if m.get("type") == "media" else _inline(m.get("content", [])) for m in content)
         case "media":
             return _media(node)
         case "table":
@@ -60,6 +61,10 @@ def _block(node: Node, indent: str = "") -> str:
             return f"**{title}**\n\n{_blocks(content)}"
         case "blockCard" | "embedCard":
             return attrs.get("url", "")
+        case "extension":
+            return _macro(node)
+        case "bodiedExtension":
+            return _blocks(content) or _macro(node)
         case "decisionList":
             return "\n".join(f"- Decision: {_inline(item.get('content', []))}" for item in content)
         case _:
@@ -109,7 +114,21 @@ def _media(node: Node) -> str:
     return f"[attachment: {name}]" if name else "[embedded attachment]"
 
 
-_INLINE_TYPES = {"text", "hardBreak", "mention", "emoji", "inlineCard", "status", "date", "mediaInline"}
+def _macro(node: Node) -> str:
+    return f"[macro not shown: {node.get('attrs', {}).get('extensionKey') or 'unknown'}]"
+
+
+_INLINE_TYPES = {
+    "inlineExtension",
+    "text",
+    "hardBreak",
+    "mention",
+    "emoji",
+    "inlineCard",
+    "status",
+    "date",
+    "mediaInline",
+}
 
 
 def _inline(nodes: list[Node]) -> str:
@@ -132,6 +151,8 @@ def _inline(nodes: list[Node]) -> str:
                 out.append(f"[{attrs.get('text', '')}]")
             case "date":
                 out.append(_date(attrs.get("timestamp")))
+            case "inlineExtension":
+                out.append(_macro(node))
             case "mediaInline" | "media":
                 out.append(_media(node))
             case _:

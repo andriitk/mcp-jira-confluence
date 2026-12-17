@@ -18,7 +18,7 @@ from starlette.types import ASGIApp
 from mcp_jira import __version__
 
 
-def build_instructions(instance_name: str, site_url: str, agent_hint: str = "") -> str:
+def build_instructions(instance_name: str, site_url: str, agent_hint: str = "", confluence: bool = False) -> str:
     """Server-wide facts for the model; per-tool rules live in the tool definitions."""
     site = site_url or "a Jira Cloud site"
     text = (
@@ -27,6 +27,11 @@ def build_instructions(instance_name: str, site_url: str, agent_hint: str = "") 
         "user. Usual flow: get_issue, then get_attachment for screenshots or videos it lists, then "
         "add_comment to report back (for example with a pull-request link)."
     )
+    if confluence:
+        text += (
+            " Confluence of the same site is available too: open the Confluence links you find in an issue "
+            "with get_page, and look for documents with search_pages."
+        )
     return f"{text} {agent_hint}".strip()
 
 

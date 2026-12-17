@@ -5,7 +5,7 @@
 **A lightweight Jira Cloud MCP server for your local agent harness.**
 
 Your agent reads the task (including its screenshots and videos), does the work, and reports back on the ticket.
-Each person signs in with their own Atlassian account. Nothing in Jira can be edited or deleted.
+Each person signs in with their own Atlassian account. Nothing can be edited or deleted.
 
 [![CI](https://github.com/andriitk/mcp-jira/actions/workflows/ci.yml/badge.svg)](https://github.com/andriitk/mcp-jira/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.14%20%7C%203.15-3776AB?logo=python&logoColor=white)
@@ -35,9 +35,11 @@ a deliberately small surface:
 - 🖼️ **Sees attachments.** Images arrive inline. Videos and GIFs arrive as timestamped frames. Logs and other text
   files arrive as text.
 - 🛡️ **Safe by design.** The agent can read, comment and create issues. It cannot edit, transition or delete anything.
+- 📄 **Reads the linked documents.** Optionally, the agent opens the Confluence pages a ticket refers to, searches for
+  others, and comments on them. See [Confluence](#confluence).
 - 🏢 **One instance per Jira site.** If you work across organisations, each site gets its own container and its own
   sign-in, and the agent knows which is which.
-- 🪶 **Lightweight.** Six tools and about 1.4k tokens of tool definitions. No database is needed for local use.
+- 🪶 **Lightweight.** Six Jira tools, three optional Confluence tools. No database is needed for local use.
 
 ## How it works
 
@@ -72,12 +74,17 @@ mcp-jira itself. The full flow is described in [docs/authentication.md](docs/aut
 
 | Tool | Access | Description |
 |---|:---:|---|
-| `get_issue` | read | The issue as Markdown: fields, description, filled-in custom fields (acceptance criteria, sprint, …), subtasks, links, attachment list and comments |
+| `get_issue` | read | The issue as Markdown: fields, description, filled-in custom fields (acceptance criteria, sprint, …), subtasks, linked issues, linked pages and web links, attachment list and comments |
 | `get_attachment` | read | Shows an attachment: images inline, videos and animated GIFs as timestamped frames, text files as text |
 | `search_issues` | read | JQL search, one compact line per issue |
 | `whoami` | read | Which Jira site and account this instance acts as |
 | `add_comment` | write | Posts a comment written in Markdown (headings, lists, code, links) and returns a direct link to it |
 | `create_issue` | write | Creates an issue: Markdown description, type, labels, priority, parent, optional self-assignment |
+| `get_page` | read | *Confluence:* a page as Markdown, from its link or id: content, attachment names and comment threads; long pages come in parts |
+| `search_pages` | read | *Confluence:* CQL search with links and excerpts |
+| `add_page_comment` | write | *Confluence:* posts a comment under a page |
+
+The Confluence tools appear only when [Confluence](#confluence) is enabled.
 
 A typical request:
 
@@ -121,6 +128,21 @@ connection, log in to Atlassian, and accept access for your site. Your session s
 
 Other MCP clients work the same way: point them at `http://localhost:<port>/mcp`, and they discover the sign-in
 flow automatically. See [docs/clients.md](docs/clients.md).
+
+## Confluence
+
+Off by default. To turn it on for an instance:
+
+1. In the OAuth app, open **Permissions → Confluence API → Add → Configure** and add the scopes:
+   - classic: `search:confluence`
+   - granular: `read:page:confluence`, `read:comment:confluence`, `write:comment:confluence`, `read:attachment:confluence`
+2. Set `CONFLUENCE_ENABLED=true` in the instance's env file and run `just up <name>`.
+3. Sign in again, so that Atlassian asks for the new permissions (in Claude Code: `/mcp` → the server →
+   clear the authentication, then **Authenticate**).
+
+Only pages of `JIRA_SITE_URL` are read. Blog posts and whiteboards are not supported, attachments are listed by name
+only, and macros that cannot be rendered are marked in the text. A sign-in without the Confluence scopes keeps its Jira
+tools.
 
 ## Several Jira sites
 
@@ -166,6 +188,7 @@ All settings are environment variables. See [`.env.example`](.env.example).
 | **Instance** | | |
 | `JIRA_SITE_URL` | required | `https://<site>.atlassian.net`; tokens for other sites are rejected |
 | `ATLASSIAN_CLIENT_ID` / `ATLASSIAN_CLIENT_SECRET` | required | The OAuth 2.0 (3LO) app |
+| `CONFLUENCE_ENABLED` | `false` | Offer the [Confluence](#confluence) tools for the same site |
 | `JIRA_INSTANCE_NAME` | `Jira` | Label shown to the agent |
 | `JIRA_AGENT_HINT` | | Extra guidance for the agent, e.g. when to use this instance |
 | **Network & OAuth** | | |
@@ -212,7 +235,7 @@ The step-by-step guide, including the Atlassian app settings for a shared deploy
 
 - **Your identity, your permissions.** Every Jira call runs as the signed-in user; there is no shared service account.
 - **Site-pinned tokens.** A token is accepted only if Atlassian confirms it grants the Jira scopes on the configured site.
-- **No destructive tools.** Writes are limited to adding comments and creating issues, and both are annotated as
+- **No destructive tools.** Writes are limited to adding comments and creating issues, and all are annotated as
   writes, so clients can ask for confirmation.
 - **Encrypted state.** OAuth state is encrypted at rest, in local files or in Redis/DynamoDB.
 - **Hardened by default.** Every request has its Host and Origin validated (DNS-rebinding protection). `just up`

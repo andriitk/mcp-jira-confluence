@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Optional Confluence support (`CONFLUENCE_ENABLED`): `get_page`, `search_pages` and `add_page_comment`.
+- `get_issue` lists linked Confluence pages and web links.
+- Macros that cannot be rendered are marked in the text instead of disappearing.
+
+### Fixed
+- Sign-in works when Atlassian lists the same site once per product.
+
 ## [0.1.0] - 2026-11-08
 
 ### Added

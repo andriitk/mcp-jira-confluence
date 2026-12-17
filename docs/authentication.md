@@ -61,6 +61,11 @@ sequenceDiagram
 | `read:jira-work` | Read issues, comments, attachments; search |
 | `write:jira-work` | Add comments, create issues |
 | `read:jira-user` | Identify the signed-in user (`whoami`, assign to self) |
+| `read:page:confluence` | Read pages (only with `CONFLUENCE_ENABLED`, like the rest of the Confluence scopes) |
+| `read:comment:confluence` | Read comment threads on pages |
+| `write:comment:confluence` | Comment on pages |
+| `read:attachment:confluence` | List the attachments of a page |
+| `search:confluence` | Search pages |
 | `offline_access` | Refresh tokens (requested automatically) |
 
 Use a **Resource-level** app. It limits each authorization to the one site the user selects.

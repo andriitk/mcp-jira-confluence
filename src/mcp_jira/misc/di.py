@@ -15,11 +15,13 @@ import inspect
 from typing import TYPE_CHECKING, Any
 
 import httpx2
+from fastmcp.exceptions import ToolError
 
 from mcp_jira.settings import Settings
 
 if TYPE_CHECKING:  # pragma: no cover - import cycle guard
     from mcp_jira.containers import MainContainer
+    from mcp_jira.tools.confluence.client import ConfluenceClient
     from mcp_jira.tools.jira.client import JiraClient
 
 _container: MainContainer | None = None
@@ -58,3 +60,16 @@ async def provide_jira_client() -> JiraClient:
     from mcp_jira.tools.jira.client import JiraClient  # tools import this module
 
     return JiraClient(await provide_http_client(), await resolve("caller"))
+
+
+async def provide_confluence_client() -> ConfluenceClient:
+    """A Confluence client for the same caller and site, if their sign-in covers Confluence."""
+    from mcp_jira.tools.confluence.client import ConfluenceClient  # tools import this module
+
+    caller = await resolve("caller")
+    if not caller.confluence:
+        raise ToolError(
+            "This sign-in does not cover Confluence. Check that the Atlassian app has the Confluence scopes, "
+            "then authenticate this MCP server again in your client (in Claude Code: /mcp)."
+        )
+    return ConfluenceClient(await provide_http_client(), caller)

@@ -19,7 +19,13 @@ OAUTH_ENV = {
 @pytest.fixture
 def app_with(monkeypatch):
     def build(env: dict):
-        for key in (*OAUTH_ENV, "OAUTH_STORAGE", "OAUTH_REDIS_URL", "OAUTH_STORAGE_ENCRYPTION_KEY"):
+        for key in (
+            *OAUTH_ENV,
+            "CONFLUENCE_ENABLED",
+            "OAUTH_STORAGE",
+            "OAUTH_REDIS_URL",
+            "OAUTH_STORAGE_ENCRYPTION_KEY",
+        ):
             monkeypatch.delenv(key, raising=False)
         for key, value in env.items():
             monkeypatch.setenv(key, value)
@@ -144,3 +150,20 @@ def test_shared_storage_must_be_complete(storage, error):
 def test_site_url_is_normalised():
     settings = Settings.model_validate({"atlassian": {"JIRA_SITE_URL": "acme.atlassian.net/"}})
     assert settings.atlassian.site_url == "https://acme.atlassian.net"
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+async def test_confluence_tools_are_opt_in(app_with, enabled):
+    """Without credentials the server answers tools/list, so this is the list a client would get."""
+    app = app_with({"CONFLUENCE_ENABLED": str(enabled).lower()})
+    resp = await request(
+        app,
+        "POST",
+        "/mcp",
+        host="localhost:8000",
+        json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+        headers={"Accept": "application/json, text/event-stream"},
+    )
+    assert resp.status_code == 200
+    assert '"get_issue"' in resp.text
+    assert ('"get_page"' in resp.text) is enabled

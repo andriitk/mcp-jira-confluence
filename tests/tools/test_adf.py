@@ -1,4 +1,4 @@
-from mcp_jira.tools.jira import adf
+from mcp_jira.tools import adf
 
 
 def p(*content):
@@ -131,3 +131,18 @@ def test_headings_quotes_rules_and_ordered_lists():
 def test_round_trip_keeps_meaning():
     md = "## Result\n\n- **fixed** login\n- see [PR](https://x.test/1)\n\n`done`"
     assert adf.to_markdown(adf.from_markdown(md)) == md
+
+
+def test_macros_leave_a_marker_and_keep_their_text():
+    node = doc(
+        {"type": "extension", "attrs": {"extensionKey": "jira-chart"}},
+        {"type": "bodiedExtension", "attrs": {"extensionKey": "excerpt"}, "content": [p(t("Inside."))]},
+        p(t("See "), {"type": "inlineExtension", "attrs": {"extensionKey": "anchor"}}),
+    )
+    assert adf.to_markdown(node) == "[macro not shown: jira-chart]\n\nInside.\n\nSee [macro not shown: anchor]"
+
+
+def test_image_caption_is_text():
+    media = {"type": "media", "attrs": {"alt": "flow.png"}}
+    node = doc({"type": "mediaSingle", "content": [media, {"type": "caption", "content": [t("The flow")]}]})
+    assert adf.to_markdown(node) == "[attachment: flow.png] The flow"

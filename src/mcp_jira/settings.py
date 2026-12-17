@@ -71,6 +71,8 @@ class AtlassianSettings(BaseSettings):
     client_secret: SecretStr = Field(alias="ATLASSIAN_CLIENT_SECRET", default=SecretStr(""))
     site_url: str = Field(alias="JIRA_SITE_URL", default="")
     """https://<your-site>.atlassian.net"""
+    confluence_enabled: bool = Field(alias="CONFLUENCE_ENABLED", default=False)
+    """Also offer the Confluence tools for the same site. The OAuth app needs the Confluence scopes first."""
     consent: Literal["always", "remember"] = Field(alias="OAUTH_CONSENT", default="always")
     """Show this server's consent screen on every client authorization (safest), or remember approved
     clients."""
