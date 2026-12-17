@@ -1,8 +1,11 @@
 import json
 import logging
+import re
 import sys
 
 from loguru import logger
+
+_QUERY_STRING = re.compile(r"\?\S+")
 
 
 class InterceptHandler(logging.Handler):
@@ -18,7 +21,11 @@ class InterceptHandler(logging.Handler):
         while caller and caller.f_code.co_filename == logging.__file__:
             caller = caller.f_back
             depth += 1
-        logger.opt(depth=depth, exception=record.exc_info).log(level, record.getMessage())
+        message = record.getMessage()
+        if record.name == "uvicorn.access":
+            # OAuth redirects carry one-time codes and state in the query string.
+            message = _QUERY_STRING.sub("?<hidden>", message)
+        logger.opt(depth=depth, exception=record.exc_info).log(level, message)
 
 
 def _exclude_healthcheck(record) -> bool:

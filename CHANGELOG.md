@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - Sign-in works when Atlassian lists the same site once per product.
 
+### Security
+- The access log no longer contains query strings, which carried one-time OAuth codes and state.
+
 ## [0.1.0] - 2026-11-08
 
 ### Added
