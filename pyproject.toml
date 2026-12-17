@@ -3,9 +3,9 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mcp-jira"
+name = "mcp-jira-confluence"
 version = "0.1.0"
-description = "A lightweight Jira Cloud MCP server for agent harnesses: read issues and their attachments, comment, create. Per-user OAuth, one container per Jira site, runs locally or anywhere."
+description = "A lightweight Jira and Confluence Cloud MCP server for agent harnesses: read issues and their attachments, comment, create. Per-user OAuth, one container per Jira site, runs locally or anywhere."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -36,14 +36,14 @@ dependencies = [
 # Shared, encrypted OAuth state for several replicas or serverless. The container image includes both.
 redis = ["py-key-value-aio[redis]>=0.4.6"]
 dynamodb = ["py-key-value-aio[dynamodb]>=0.4.6"]
-cloud = ["mcp-jira[redis,dynamodb]"]
+cloud = ["mcp-jira-confluence[redis,dynamodb]"]
 
 [project.urls]
-Repository = "https://github.com/andriitk/mcp-jira"
-Issues = "https://github.com/andriitk/mcp-jira/issues"
+Repository = "https://github.com/andriitk/mcp-jira-confluence"
+Issues = "https://github.com/andriitk/mcp-jira-confluence/issues"
 
 [project.scripts]
-mcp-jira = "mcp_jira.__main__:run"
+mcp-jira-confluence = "mcp_jira.__main__:run"
 
 [dependency-groups]
 dev = [
@@ -68,7 +68,7 @@ addopts = ["--cov", "--cov-report=term-missing", "--cov-fail-under=80", "--tb=sh
 
 [tool.coverage.run]
 source_pkgs = ["mcp_jira"]
-data_file = "/tmp/.mcp-jira.coverage"
+data_file = "/tmp/.mcp-jira-confluence.coverage"
 branch = true
 
 [tool.coverage.report]

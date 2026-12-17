@@ -176,7 +176,7 @@ def stub_container(jira_api: FakeJira, settings: Settings, caller: Caller) -> It
 @pytest.fixture
 def mcp_server():
     return create_fastmcp_server(
-        title="mcp-jira-test",
+        title="mcp-jira-confluence-test",
         instructions=build_instructions("Acme", SITE, "Repos under ~/work/acme."),
         tools=ALL_TOOLS,
     )

@@ -1,16 +1,16 @@
 # Authentication
 
-mcp-jira implements the [MCP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization)
+mcp-jira-confluence implements the [MCP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization)
 flow towards your MCP client and Atlassian OAuth 2.0 (3LO) towards Jira. There are two OAuth relationships:
 
-| | Your MCP client ↔ mcp-jira | mcp-jira ↔ Atlassian |
+| | Your MCP client ↔ mcp-jira-confluence | mcp-jira-confluence ↔ Atlassian |
 |---|---|---|
-| mcp-jira acts as | Authorization server | OAuth client (your Atlassian app) |
+| mcp-jira-confluence acts as | Authorization server | OAuth client (your Atlassian app) |
 | Token | Short-lived token for this server only | Atlassian access + refresh token |
 | Where it lives | In your MCP client | On the server, encrypted |
 
 Your MCP client never sees an Atlassian token. If a client token leaks, it is only good against this one server, and
-mcp-jira still checks it against Atlassian on every use.
+mcp-jira-confluence still checks it against Atlassian on every use.
 
 ## Sign-in flow
 
@@ -19,7 +19,7 @@ sequenceDiagram
     autonumber
     actor U as You
     participant C as MCP client
-    participant M as mcp-jira
+    participant M as mcp-jira-confluence
     participant A as Atlassian
     C->>M: Connect to /mcp
     M-->>C: 401 + OAuth metadata
@@ -38,17 +38,17 @@ sequenceDiagram
 
 1. The client calls `/mcp` without a token and receives `401` with a link to the server's OAuth metadata.
 2. The client registers itself through dynamic client registration and starts an authorization request with PKCE.
-3. mcp-jira shows a consent page, so you can see which client is asking for access before anything else happens.
+3. mcp-jira-confluence shows a consent page, so you can see which client is asking for access before anything else happens.
 4. You log in to Atlassian with your usual method (SSO, MFA) and choose the Jira site.
-5. mcp-jira exchanges the code for Atlassian tokens and stores them encrypted. It then issues its own token to the
+5. mcp-jira-confluence exchanges the code for Atlassian tokens and stores them encrypted. It then issues its own token to the
    client.
 
 ## Every request
 
-- **Site pinning.** mcp-jira accepts an Atlassian token only if the token grants the Jira scopes on `JIRA_SITE_URL`.
+- **Site pinning.** mcp-jira-confluence accepts an Atlassian token only if the token grants the Jira scopes on `JIRA_SITE_URL`.
   A token for a different site is rejected even if it is otherwise valid. Verification results are cached for a few
   minutes.
-- **Refresh.** Atlassian access tokens last one hour. mcp-jira refreshes them shortly before they expire and stores
+- **Refresh.** Atlassian access tokens last one hour. mcp-jira-confluence refreshes them shortly before they expire and stores
   the rotated refresh token. You stay signed in as long as the integration is used: Atlassian expires refresh tokens
   after about 90 days of inactivity.
 - **Sign out.** Use your client's *Clear authentication* (in Claude Code: `/mcp`), or revoke the app under

@@ -10,6 +10,18 @@ All notable changes to this project are documented here. The format follows
 - `get_issue` lists linked Confluence pages and web links.
 - Macros that cannot be rendered are marked in the text instead of disappearing.
 
+### Changed
+- The project is now called `mcp-jira-confluence`: repository, package, command, image and containers. The Python module
+  `mcp_jira`, the config folder `~/.config/mcp-jira`, its variables and the DynamoDB table default keep their names.
+  Instances get a new Docker volume. To keep your sign-ins, stop the old container and copy its volume before
+  `just up <name>`:
+
+  ```bash
+  docker stop mcp-jira-<name>
+  docker run --rm --user 0 --entrypoint cp -v mcp-jira-<name>_oauth-state:/from:ro \
+    -v mcp-jira-confluence-<name>_oauth-state:/to mcp-jira:local -a /from/. /to/
+  ```
+
 ### Fixed
 - Sign-in works when Atlassian lists the same site once per product.
 

@@ -951,7 +951,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mcp-jira"
+name = "mcp-jira-confluence"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
@@ -995,7 +995,7 @@ requires-dist = [
     { name = "fastmcp-slim", extras = ["server"], specifier = ">=4.1.6,<5" },
     { name = "httpx2", specifier = ">=2.16" },
     { name = "loguru", specifier = ">=0.7.3" },
-    { name = "mcp-jira", extras = ["redis", "dynamodb"], marker = "extra == 'cloud'" },
+    { name = "mcp-jira-confluence", extras = ["redis", "dynamodb"], marker = "extra == 'cloud'" },
     { name = "pillow", specifier = ">=13" },
     { name = "py-key-value-aio", extras = ["dynamodb"], marker = "extra == 'dynamodb'", specifier = ">=0.4.6" },
     { name = "py-key-value-aio", extras = ["redis"], marker = "extra == 'redis'", specifier = ">=0.4.6" },

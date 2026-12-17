@@ -36,7 +36,7 @@ logs name: (_compose name "logs -f")
 [group('instances')]
 [doc('list running instances')]
 ps:
-	docker ps --filter "name=mcp-jira-" --format "table {{{{.Names}}\t{{{{.Status}}\t{{{{.Ports}}"
+	docker ps --filter "name=mcp-jira-confluence-" --format "table {{{{.Names}}\t{{{{.Status}}\t{{{{.Ports}}"
 
 _compose name args:
 	#!/usr/bin/env bash
@@ -47,7 +47,7 @@ _compose name args:
 	downloads="{{data_dir}}/{{name}}/downloads"
 	mkdir -p "$downloads"
 	MCP_INSTANCE="{{name}}" MCP_PORT="$port" MCP_ENV_FILE="$file" MCP_DOWNLOADS="$downloads" \
-		docker compose -p "mcp-jira-{{name}}" {{args}}
+		docker compose -p "mcp-jira-confluence-{{name}}" {{args}}
 
 # ---- Development ----
 
@@ -69,4 +69,4 @@ lint:
 [group('dev')]
 [doc('build the runtime image')]
 build:
-	docker compose build mcp-jira
+	docker compose build mcp-jira-confluence

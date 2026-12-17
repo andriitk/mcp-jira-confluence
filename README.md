@@ -1,13 +1,13 @@
 <div align="center">
 
-# mcp-jira
+# mcp-jira-confluence
 
-**A lightweight Jira Cloud MCP server for your local agent harness.**
+**A lightweight Jira and Confluence Cloud MCP server for your local agent harness.**
 
 Your agent reads the task (including its screenshots and videos), does the work, and reports back on the ticket.
 Each person signs in with their own Atlassian account. Nothing can be edited or deleted.
 
-[![CI](https://github.com/andriitk/mcp-jira/actions/workflows/ci.yml/badge.svg)](https://github.com/andriitk/mcp-jira/actions/workflows/ci.yml)
+[![CI](https://github.com/andriitk/mcp-jira-confluence/actions/workflows/ci.yml/badge.svg)](https://github.com/andriitk/mcp-jira-confluence/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.14%20%7C%203.15-3776AB?logo=python&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-6E56CF)
 ![Docker](https://img.shields.io/badge/runs%20in-Docker-2496ED?logo=docker&logoColor=white)
@@ -19,7 +19,7 @@ Each person signs in with their own Atlassian account. Nothing can be edited or 
 
 ---
 
-> **Built for a local harness.** mcp-jira runs as a small container next to your agent and is reached on
+> **Built for a local harness.** mcp-jira-confluence runs as a small container next to your agent and is reached on
 > `localhost`. The same image also runs as a standalone service on any cloud. Going from laptop to team service
 > takes infrastructure changes only: a TLS endpoint and shared, encrypted state in Redis or DynamoDB, both built in.
 > See [Beyond localhost](#beyond-localhost).
@@ -27,7 +27,7 @@ Each person signs in with their own Atlassian account. Nothing can be edited or 
 ## Why
 
 Agents are good at coding against a ticket, but only if they can actually *read* it: the description, acceptance
-criteria, comment thread, and the screenshot or screen recording that shows the bug. mcp-jira gives them that with
+criteria, comment thread, and the screenshot or screen recording that shows the bug. mcp-jira-confluence gives them that with
 a deliberately small surface:
 
 - 🔐 **Per-user OAuth 2.0.** You approve access in the browser through your normal Atlassian login (SSO works). There
@@ -48,7 +48,7 @@ flowchart LR
     subgraph harness["Your machine / agent harness"]
         agent["AI agent<br/>(Claude Code, any MCP client)"]
     end
-    subgraph server["mcp-jira container"]
+    subgraph server["mcp-jira-confluence container"]
         mcp["MCP endpoint<br/>/mcp"]
         oauth["OAuth server<br/>for MCP clients"]
         tools["Tools<br/>read · comment · create"]
@@ -66,9 +66,9 @@ flowchart LR
     tools -- "as the signed-in user" --> jira
 ```
 
-To your MCP client, mcp-jira is an OAuth-protected server. To Atlassian, it is an OAuth app. Your Atlassian tokens
+To your MCP client, mcp-jira-confluence is an OAuth-protected server. To Atlassian, it is an OAuth app. Your Atlassian tokens
 never leave the server: they are stored encrypted and refreshed automatically, and the client only holds a token for
-mcp-jira itself. The full flow is described in [docs/authentication.md](docs/authentication.md).
+mcp-jira-confluence itself. The full flow is described in [docs/authentication.md](docs/authentication.md).
 
 ## Tools
 
@@ -110,7 +110,7 @@ you use for the Jira site.
 Instance configuration lives outside the repository, in `~/.config/mcp-jira/<name>.env` (mode `0600`):
 
 ```bash
-git clone https://github.com/andriitk/mcp-jira.git && cd mcp-jira
+git clone https://github.com/andriitk/mcp-jira-confluence.git && cd mcp-jira-confluence
 
 just init acme 8711                   # creates ~/.config/mcp-jira/acme.env
 $EDITOR ~/.config/mcp-jira/acme.env   # JIRA_SITE_URL, ATLASSIAN_CLIENT_ID, ATLASSIAN_CLIENT_SECRET
@@ -215,8 +215,8 @@ check at `/health`, and is stateless when backed by shared storage.
 ```mermaid
 flowchart LR
     clients["Agents of your team"] -- HTTPS --> lb["TLS proxy / load balancer<br/>jira-mcp.example.com"]
-    lb --> r1["mcp-jira replica"]
-    lb --> r2["mcp-jira replica"]
+    lb --> r1["mcp-jira-confluence replica"]
+    lb --> r2["mcp-jira-confluence replica"]
     r1 & r2 --> state[("Redis or DynamoDB<br/>encrypted OAuth state")]
     r1 & r2 --> jira["Jira Cloud"]
 ```

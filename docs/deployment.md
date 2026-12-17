@@ -1,6 +1,6 @@
 # Deployment
 
-mcp-jira is built for a local agent harness, and the same container runs as a shared service. This page covers the
+mcp-jira-confluence is built for a local agent harness, and the same container runs as a shared service. This page covers the
 image, local operation and the changes needed for each hosting model.
 
 ## The image
@@ -25,7 +25,7 @@ flowchart LR
 Build it:
 
 ```bash
-docker build --target runtime -t mcp-jira .
+docker build --target runtime -t mcp-jira-confluence .
 ```
 
 ## Local (Docker Compose)
@@ -54,10 +54,10 @@ environment variables.
 The simplest shared setup: one container, a volume, and a TLS proxy.
 
 ```bash
-docker run -d --name mcp-jira --restart unless-stopped \
-  -p 127.0.0.1:8000:8000 -v mcp-jira-data:/data --read-only --tmpfs /tmp \
-  --env-file /etc/mcp-jira.env \
-  mcp-jira
+docker run -d --name mcp-jira-confluence --restart unless-stopped \
+  -p 127.0.0.1:8000:8000 -v mcp-jira-confluence-data:/data --read-only --tmpfs /tmp \
+  --env-file /etc/mcp-jira-confluence.env \
+  mcp-jira-confluence
 ```
 
 Example TLS proxy with [Caddy](https://caddyserver.com), which obtains certificates automatically:
@@ -103,7 +103,7 @@ which forwards Lambda invocations to the HTTP server inside the container. This 
 of the tested matrix.
 
 ```dockerfile
-FROM mcp-jira
+FROM mcp-jira-confluence
 # Pin the adapter to a current release.
 COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:<version> /lambda-adapter /opt/extensions/lambda-adapter
 ENV AWS_LWA_PORT=8000 \

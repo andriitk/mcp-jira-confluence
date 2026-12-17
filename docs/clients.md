@@ -1,6 +1,6 @@
 # Connecting MCP clients
 
-mcp-jira speaks MCP over Streamable HTTP at `<BASE_URL><BASE_API_PATH>/mcp`, for example
+mcp-jira-confluence speaks MCP over Streamable HTTP at `<BASE_URL><BASE_API_PATH>/mcp`, for example
 `http://localhost:8711/mcp`. Any client that supports OAuth for remote MCP servers discovers the sign-in flow on its
 own.
 

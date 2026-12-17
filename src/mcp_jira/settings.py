@@ -28,7 +28,7 @@ def _normalize_url(value: str) -> str:
 class MiscSettings(BaseSettings):
     environment: str = Field(alias="ENVIRONMENT", default="local")
     """'local' = human-readable logs; anything else = JSON logs."""
-    title: str = "mcp-jira"
+    title: str = "mcp-jira-confluence"
     base_api_path: str = Field(alias="BASE_API_PATH", default="")
     """Mount prefix, e.g. '/api/jira' behind a shared ingress. Empty = /mcp and /health at the root."""
     base_url: str = Field(alias="BASE_URL", default="http://localhost:8000")

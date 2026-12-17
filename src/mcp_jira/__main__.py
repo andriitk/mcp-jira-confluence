@@ -6,7 +6,7 @@ from mcp_jira.settings import get_settings
 
 def run() -> None:
     config = get_settings()
-    logger.info(f"Starting mcp-jira (env={config.misc.environment})")
+    logger.info(f"Starting mcp-jira-confluence (env={config.misc.environment})")
     uvicorn.run(
         "mcp_jira.asgi:build_app",
         factory=True,

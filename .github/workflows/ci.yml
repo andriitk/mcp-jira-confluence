@@ -45,14 +45,14 @@ jobs:
           context: .
           target: runtime
           load: true
-          tags: mcp-jira:ci
+          tags: mcp-jira-confluence:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Smoke test
         run: |
           docker run -d --name mj -p 127.0.0.1:8000:8000 --read-only --tmpfs /tmp \
             -e JIRA_SITE_URL=https://example.atlassian.net -e ATLASSIAN_CLIENT_ID=ci -e ATLASSIAN_CLIENT_SECRET=ci \
-            mcp-jira:ci
+            mcp-jira-confluence:ci
           for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/mcp)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Host: evil.example' localhost:8000/mcp)" = 421
