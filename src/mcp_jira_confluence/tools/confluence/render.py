@@ -6,7 +6,7 @@ import html
 import json
 import re
 
-from mcp_jira.tools import adf
+from mcp_jira_confluence.tools import adf
 
 from .client import Listing, Thread
 

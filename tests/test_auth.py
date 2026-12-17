@@ -8,7 +8,7 @@ from cryptography.fernet import Fernet
 from fastmcp.exceptions import ToolError
 from key_value.aio.wrappers.encryption import FernetEncryptionWrapper
 
-from mcp_jira.auth.atlassian import (
+from mcp_jira_confluence.auth.atlassian import (
     CONFLUENCE_SCOPES,
     RESOURCES_URL,
     AtlassianTokenVerifier,
@@ -16,7 +16,7 @@ from mcp_jira.auth.atlassian import (
     build_client_storage,
     current_caller,
 )
-from mcp_jira.settings import Settings
+from mcp_jira_confluence.settings import Settings
 from tests.conftest import CLOUD_ID, SITE
 
 JIRA = ["read:jira-work", "write:jira-work", "read:jira-user"]

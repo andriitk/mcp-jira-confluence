@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from mcp_jira.tools import adf
+from mcp_jira_confluence.tools import adf
 
 CUSTOM_FIELD_LIMIT = 3000
 SKIPPED_CUSTOM_FIELDS = {"rank", "development"}

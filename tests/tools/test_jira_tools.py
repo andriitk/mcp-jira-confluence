@@ -77,7 +77,7 @@ async def test_get_issue_rejects_a_malformed_key(mcp_client, jira_api):
 
 
 async def test_rate_limit_is_retried_once(mcp_client, jira_api, monkeypatch):
-    monkeypatch.setattr("mcp_jira.tools.atlassian.MAX_RETRY_AFTER_S", 0)
+    monkeypatch.setattr("mcp_jira_confluence.tools.atlassian.MAX_RETRY_AFTER_S", 0)
     responses = iter([httpx2.Response(429, headers={"Retry-After": "1"}), httpx2.Response(200, json={"issues": []})])
     jira_api.route("GET", "/search/jql", lambda r: next(responses))
     result = await call(mcp_client, "search_issues", {"jql": "project = ABC"})

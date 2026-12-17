@@ -10,10 +10,10 @@ import asyncio
 from fastmcp.dependencies import Depends
 from fastmcp.exceptions import ToolError
 
-from mcp_jira.misc.di import provide_jira_client, provide_settings
-from mcp_jira.settings import Settings
-from mcp_jira.tools import adf
-from mcp_jira.tools.atlassian import AtlassianError
+from mcp_jira_confluence.misc.di import provide_jira_client, provide_settings
+from mcp_jira_confluence.settings import Settings
+from mcp_jira_confluence.tools import adf
+from mcp_jira_confluence.tools.atlassian import AtlassianError
 
 from . import attachments, render
 from .attachments import Content

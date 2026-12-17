@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from mcp_jira.misc.log import setup_logging
+from mcp_jira_confluence.misc.log import setup_logging
 
 
 @pytest.mark.parametrize("environment", ["local", "production"])

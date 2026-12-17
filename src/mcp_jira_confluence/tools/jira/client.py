@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from mcp_jira.tools.atlassian import AtlassianClient, AtlassianError
+from mcp_jira_confluence.tools.atlassian import AtlassianClient, AtlassianError
 
 API_GATEWAY = "https://api.atlassian.com/ex/jira"
 ISSUE_LIST_FIELDS = "summary,status,issuetype,priority,assignee,updated"

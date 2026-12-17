@@ -1,14 +1,14 @@
 import uvicorn
 from loguru import logger
 
-from mcp_jira.settings import get_settings
+from mcp_jira_confluence.settings import get_settings
 
 
 def run() -> None:
     config = get_settings()
     logger.info(f"Starting mcp-jira-confluence (env={config.misc.environment})")
     uvicorn.run(
-        "mcp_jira.asgi:build_app",
+        "mcp_jira_confluence.asgi:build_app",
         factory=True,
         host=config.api.host,
         port=config.api.port,

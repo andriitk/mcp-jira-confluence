@@ -127,7 +127,7 @@ async def test_other_links_are_refused_without_a_request(mcp_client, jira_api, r
 
 
 async def test_long_page_is_read_in_parts_without_losing_text(mcp_client, wiki, monkeypatch):
-    monkeypatch.setattr("mcp_jira.tools.confluence.render.split_parts.__defaults__", (100,))
+    monkeypatch.setattr("mcp_jira_confluence.tools.confluence.render.split_parts.__defaults__", (100,))
     words = [f"word{i}" for i in range(40)]
     wiki.confluence("GET", "/api/v2/pages/42", ok(page("\n".join(words))))
     first = text_of(await call(mcp_client, "get_page", {"page": "42"}))

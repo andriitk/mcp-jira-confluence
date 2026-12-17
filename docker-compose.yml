@@ -1,10 +1,10 @@
 # One container per Jira site. Run several instances side by side with different env files:
 #
-#   just up acme          # reads ~/.config/mcp-jira/acme.env, publishes 127.0.0.1:${MCP_PORT}
+#   just up acme          # reads ~/.config/mcp-jira-confluence/acme.env, publishes 127.0.0.1:${MCP_PORT}
 #
 # or directly:
 #
-#   MCP_INSTANCE=acme MCP_PORT=8711 MCP_ENV_FILE=~/.config/mcp-jira/acme.env \
+#   MCP_INSTANCE=acme MCP_PORT=8711 MCP_ENV_FILE=~/.config/mcp-jira-confluence/acme.env \
 #     docker compose -p mcp-jira-confluence-acme up -d
 #
 # Each instance gets its own project name, so its OAuth state volume is separate.

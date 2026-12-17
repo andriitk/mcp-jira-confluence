@@ -1,4 +1,4 @@
-from mcp_jira.tools import adf
+from mcp_jira_confluence.tools import adf
 
 
 def p(*content):

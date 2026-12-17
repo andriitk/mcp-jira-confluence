@@ -11,10 +11,11 @@ All notable changes to this project are documented here. The format follows
 - Macros that cannot be rendered are marked in the text instead of disappearing.
 
 ### Changed
-- The project is now called `mcp-jira-confluence`: repository, package, command, image and containers. The Python module
-  `mcp_jira`, the config folder `~/.config/mcp-jira`, its variables and the DynamoDB table default keep their names.
-  Instances get a new Docker volume. To keep your sign-ins, stop the old container and copy its volume before
-  `just up <name>`:
+- The project is now called `mcp-jira-confluence` everywhere: repository, package, command, Python module
+  (`mcp_jira_confluence`), image and containers. Also renamed: the folders `~/.config/mcp-jira` and
+  `~/.local/share/mcp-jira`, the variables `MCP_JIRA_HOME` and `MCP_JIRA_DATA` (now `MCP_JIRA_CONFLUENCE_*`), and the
+  default of `OAUTH_DYNAMODB_TABLE` (now `mcp-jira-confluence-oauth`; set the old name to keep an existing table).
+  To move an instance and keep its sign-ins, rename the two folders, then run before `just up <name>`:
 
   ```bash
   docker stop mcp-jira-<name>

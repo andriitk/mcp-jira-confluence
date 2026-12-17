@@ -43,7 +43,7 @@ Repository = "https://github.com/andriitk/mcp-jira-confluence"
 Issues = "https://github.com/andriitk/mcp-jira-confluence/issues"
 
 [project.scripts]
-mcp-jira-confluence = "mcp_jira.__main__:run"
+mcp-jira-confluence = "mcp_jira_confluence.__main__:run"
 
 [dependency-groups]
 dev = [
@@ -56,7 +56,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mcp_jira"]
+packages = ["src/mcp_jira_confluence"]
 
 [tool.pytest.ini_options]
 minversion = "9.0"
@@ -67,7 +67,7 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = ["--cov", "--cov-report=term-missing", "--cov-fail-under=80", "--tb=short", "-q"]
 
 [tool.coverage.run]
-source_pkgs = ["mcp_jira"]
+source_pkgs = ["mcp_jira_confluence"]
 data_file = "/tmp/.mcp-jira-confluence.coverage"
 branch = true
 
@@ -98,7 +98,7 @@ ignore = [
 "tests/**" = ["S101", "S105", "S106"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["mcp_jira"]
+known-first-party = ["mcp_jira_confluence"]
 
 [tool.ruff.lint.flake8-bugbear]
 # FastMCP resolves Depends() per request; it is the framework's injection idiom, not a shared default.

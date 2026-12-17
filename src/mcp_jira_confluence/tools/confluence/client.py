@@ -7,7 +7,7 @@ import json
 from dataclasses import dataclass
 from urllib.parse import parse_qs, urlparse
 
-from mcp_jira.tools.atlassian import AtlassianClient
+from mcp_jira_confluence.tools.atlassian import AtlassianClient
 
 MAX_ATTACHMENTS = 250
 MAX_THREADS = 100

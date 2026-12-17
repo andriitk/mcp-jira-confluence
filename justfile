@@ -1,6 +1,6 @@
-# Instances live outside the repository: one env file per Jira site in $MCP_JIRA_HOME.
-config_dir := env("MCP_JIRA_HOME", home_directory() / ".config" / "mcp-jira")
-data_dir := env("MCP_JIRA_DATA", home_directory() / ".local" / "share" / "mcp-jira")
+# Instances live outside the repository: one env file per Jira site in $MCP_JIRA_CONFLUENCE_HOME.
+config_dir := env("MCP_JIRA_CONFLUENCE_HOME", home_directory() / ".config" / "mcp-jira-confluence")
+data_dir := env("MCP_JIRA_CONFLUENCE_DATA", home_directory() / ".local" / "share" / "mcp-jira-confluence")
 
 default:
 	@just --list --unsorted

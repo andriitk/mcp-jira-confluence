@@ -17,13 +17,13 @@ import pytest
 from fastmcp import Client
 from PIL import Image
 
-from mcp_jira.app import build_instructions, create_fastmcp_server
-from mcp_jira.misc import di
-from mcp_jira.settings import Settings
-from mcp_jira.tools import ALL_TOOLS
-from mcp_jira.tools.atlassian import Caller
-from mcp_jira.tools.confluence.client import ConfluenceClient
-from mcp_jira.tools.jira.client import API_GATEWAY
+from mcp_jira_confluence.app import build_instructions, create_fastmcp_server
+from mcp_jira_confluence.misc import di
+from mcp_jira_confluence.settings import Settings
+from mcp_jira_confluence.tools import ALL_TOOLS
+from mcp_jira_confluence.tools.atlassian import Caller
+from mcp_jira_confluence.tools.confluence.client import ConfluenceClient
+from mcp_jira_confluence.tools.jira.client import API_GATEWAY
 
 SITE = "https://acme.atlassian.net"
 CLOUD_ID = "11111111-2222-3333-4444-555555555555"

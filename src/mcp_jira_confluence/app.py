@@ -15,7 +15,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp
 
-from mcp_jira import __version__
+from mcp_jira_confluence import __version__
 
 
 def build_instructions(instance_name: str, site_url: str, agent_hint: str = "", confluence: bool = False) -> str:

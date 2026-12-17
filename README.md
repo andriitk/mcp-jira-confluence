@@ -107,13 +107,13 @@ you use for the Jira site.
 
 ### 2. Configure and start an instance
 
-Instance configuration lives outside the repository, in `~/.config/mcp-jira/<name>.env` (mode `0600`):
+Instance configuration lives outside the repository, in `~/.config/mcp-jira-confluence/<name>.env` (mode `0600`):
 
 ```bash
 git clone https://github.com/andriitk/mcp-jira-confluence.git && cd mcp-jira-confluence
 
-just init acme 8711                   # creates ~/.config/mcp-jira/acme.env
-$EDITOR ~/.config/mcp-jira/acme.env   # JIRA_SITE_URL, ATLASSIAN_CLIENT_ID, ATLASSIAN_CLIENT_SECRET
+just init acme 8711                   # creates ~/.config/mcp-jira-confluence/acme.env
+$EDITOR ~/.config/mcp-jira-confluence/acme.env   # JIRA_SITE_URL, ATLASSIAN_CLIENT_ID, ATLASSIAN_CLIENT_SECRET
 just up acme                          # builds the image and starts it on 127.0.0.1:8711
 ```
 
@@ -165,7 +165,7 @@ flowchart LR
 ```
 
 ```bash
-just init globex 8712 && $EDITOR ~/.config/mcp-jira/globex.env && just up globex
+just init globex 8712 && $EDITOR ~/.config/mcp-jira-confluence/globex.env && just up globex
 ```
 
 Each instance announces which organisation it belongs to (`JIRA_INSTANCE_NAME`, optional `JIRA_AGENT_HINT`) and
@@ -202,7 +202,7 @@ All settings are environment variables. See [`.env.example`](.env.example).
 | `OAUTH_STORAGE` | `file` | `file`, `redis`, or `dynamodb` |
 | `OAUTH_STORAGE_ENCRYPTION_KEY` | | Fernet key; required for `redis` and `dynamodb` |
 | `OAUTH_REDIS_URL` | | `redis://` or `rediss://` |
-| `OAUTH_DYNAMODB_TABLE` / `_REGION` / `_ENDPOINT_URL` | `mcp-jira-oauth` | DynamoDB table; created on first use if missing |
+| `OAUTH_DYNAMODB_TABLE` / `_REGION` / `_ENDPOINT_URL` | `mcp-jira-confluence-oauth` | DynamoDB table; created on first use if missing |
 | **Local conveniences** | | |
 | `DOWNLOADS_DIR` / `HOST_DOWNLOADS_DIR` | | Also save attachments where a local agent can open them (`just up` sets these) |
 | `ENVIRONMENT` / `LOG_LEVEL` | `local` / `info` | Any `ENVIRONMENT` other than `local` switches to JSON logs |

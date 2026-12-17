@@ -5,13 +5,13 @@ from dependency_injector.containers import DeclarativeContainer
 from dependency_injector.providers import Callable, Configuration, Factory, List, Object, Resource, Self, Singleton
 from loguru import logger
 
-from mcp_jira.app import build_instructions, create_fastmcp_asgi_app
-from mcp_jira.auth.atlassian import build_atlassian_provider, current_caller
-from mcp_jira.misc.di import set_container
-from mcp_jira.misc.lifespan import Lifespan
-from mcp_jira.misc.log import setup_logging
-from mcp_jira.settings import Settings, get_settings
-from mcp_jira.tools import ALL_PROMPTS, ALL_RESOURCES, enabled_tools
+from mcp_jira_confluence.app import build_instructions, create_fastmcp_asgi_app
+from mcp_jira_confluence.auth.atlassian import build_atlassian_provider, current_caller
+from mcp_jira_confluence.misc.di import set_container
+from mcp_jira_confluence.misc.lifespan import Lifespan
+from mcp_jira_confluence.misc.log import setup_logging
+from mcp_jira_confluence.settings import Settings, get_settings
+from mcp_jira_confluence.tools import ALL_PROMPTS, ALL_RESOURCES, enabled_tools
 
 # ---------------------------------------------------------------------------
 # Async resource factories (lifecycle managed by Lifespan)

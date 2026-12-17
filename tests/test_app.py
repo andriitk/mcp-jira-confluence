@@ -4,8 +4,8 @@ import httpx2
 import pytest
 from pydantic import ValidationError
 
-from mcp_jira.containers import bootstrap
-from mcp_jira.settings import Settings, get_settings
+from mcp_jira_confluence.containers import bootstrap
+from mcp_jira_confluence.settings import Settings, get_settings
 
 OAUTH_ENV = {
     "ATLASSIAN_CLIENT_ID": "cid",

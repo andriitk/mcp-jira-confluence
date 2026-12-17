@@ -17,12 +17,12 @@ from typing import TYPE_CHECKING, Any
 import httpx2
 from fastmcp.exceptions import ToolError
 
-from mcp_jira.settings import Settings
+from mcp_jira_confluence.settings import Settings
 
 if TYPE_CHECKING:  # pragma: no cover - import cycle guard
-    from mcp_jira.containers import MainContainer
-    from mcp_jira.tools.confluence.client import ConfluenceClient
-    from mcp_jira.tools.jira.client import JiraClient
+    from mcp_jira_confluence.containers import MainContainer
+    from mcp_jira_confluence.tools.confluence.client import ConfluenceClient
+    from mcp_jira_confluence.tools.jira.client import JiraClient
 
 _container: MainContainer | None = None
 
@@ -57,14 +57,14 @@ async def provide_settings() -> Settings:
 
 async def provide_jira_client() -> JiraClient:
     """A Jira client acting as the signed-in caller, on the site resolved from their token."""
-    from mcp_jira.tools.jira.client import JiraClient  # tools import this module
+    from mcp_jira_confluence.tools.jira.client import JiraClient  # tools import this module
 
     return JiraClient(await provide_http_client(), await resolve("caller"))
 
 
 async def provide_confluence_client() -> ConfluenceClient:
     """A Confluence client for the same caller and site, if their sign-in covers Confluence."""
-    from mcp_jira.tools.confluence.client import ConfluenceClient  # tools import this module
+    from mcp_jira_confluence.tools.confluence.client import ConfluenceClient  # tools import this module
 
     caller = await resolve("caller")
     if not caller.confluence:

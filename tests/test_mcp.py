@@ -7,7 +7,7 @@ the diff: pytest tests/test_mcp.py --inline-snapshot=fix
 
 from inline_snapshot import snapshot
 
-from mcp_jira.tools import ALL_TOOLS
+from mcp_jira_confluence.tools import ALL_TOOLS
 
 
 async def test_registry_is_exactly_what_clients_see(mcp_client):

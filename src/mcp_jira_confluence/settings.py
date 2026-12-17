@@ -123,7 +123,7 @@ class StorageSettings(BaseSettings):
     python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'"""
     redis_url: SecretStr = Field(alias="OAUTH_REDIS_URL", default=SecretStr(""))
     """redis://host:6379/0 or rediss:// for TLS."""
-    dynamodb_table: str = Field(alias="OAUTH_DYNAMODB_TABLE", default="mcp-jira-oauth")
+    dynamodb_table: str = Field(alias="OAUTH_DYNAMODB_TABLE", default="mcp-jira-confluence-oauth")
     """Created on first use if missing (needs dynamodb:CreateTable); otherwise create it beforehand."""
     dynamodb_region: str = Field(alias="OAUTH_DYNAMODB_REGION", default="")
     """Empty = the AWS SDK default (AWS_REGION, instance metadata, ...)."""

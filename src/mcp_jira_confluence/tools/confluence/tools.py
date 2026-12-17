@@ -6,11 +6,11 @@ Registered only when CONFLUENCE_ENABLED is set. As with Jira, nothing can be edi
 from fastmcp.dependencies import Depends
 from fastmcp.exceptions import ToolError
 
-from mcp_jira.misc.di import provide_confluence_client, provide_jira_client
-from mcp_jira.tools import adf
-from mcp_jira.tools.atlassian import AtlassianError
-from mcp_jira.tools.jira.client import JiraClient
-from mcp_jira.tools.jira.schemas import NonEmptyMarkdown
+from mcp_jira_confluence.misc.di import provide_confluence_client, provide_jira_client
+from mcp_jira_confluence.tools import adf
+from mcp_jira_confluence.tools.atlassian import AtlassianError
+from mcp_jira_confluence.tools.jira.client import JiraClient
+from mcp_jira_confluence.tools.jira.schemas import NonEmptyMarkdown
 
 from . import render
 from .client import ConfluenceClient

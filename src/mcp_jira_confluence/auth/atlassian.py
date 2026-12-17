@@ -18,9 +18,9 @@ from fastmcp.server.dependencies import get_access_token
 from fastmcp.utilities.token_cache import TokenCache
 from loguru import logger
 
-from mcp_jira.settings import Settings
-from mcp_jira.tools.atlassian import Caller
-from mcp_jira.tools.jira.client import API_GATEWAY
+from mcp_jira_confluence.settings import Settings
+from mcp_jira_confluence.tools.atlassian import Caller
+from mcp_jira_confluence.tools.jira.client import API_GATEWAY
 
 AUTHORIZE_URL = "https://auth.atlassian.com/authorize"
 TOKEN_URL = "https://auth.atlassian.com/oauth/token"  # noqa: S105 - endpoint URL, not a secret

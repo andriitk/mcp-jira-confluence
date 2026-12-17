@@ -31,7 +31,7 @@ docker build --target runtime -t mcp-jira-confluence .
 ## Local (Docker Compose)
 
 `just up <name>` wraps Docker Compose. It publishes the instance on `127.0.0.1:<port>`, gives it its own volume for
-OAuth state, and restarts it with Docker. Configuration is read from `~/.config/mcp-jira/<name>.env`. Each instance
+OAuth state, and restarts it with Docker. Configuration is read from `~/.config/mcp-jira-confluence/<name>.env`. Each instance
 is a separate Compose project, so instances never share state.
 
 ## Shared deployment: what changes
@@ -75,7 +75,7 @@ When the proxy sets `X-Forwarded-*` headers, set `FORWARDED_ALLOW_IPS` to the pr
 Run as many replicas as you like behind a load balancer, with shared state in Redis or DynamoDB. MCP requests are
 handled statelessly, so no sticky sessions are needed. Use `/health` for liveness and readiness probes.
 
-**DynamoDB.** The table (default `mcp-jira-oauth`) is created on first use. To create it yourself instead: partition
+**DynamoDB.** The table (default `mcp-jira-confluence-oauth`) is created on first use. To create it yourself instead: partition
 key `collection` (String), sort key `key` (String), on-demand billing. Minimal IAM policy for the task role:
 
 ```json
@@ -87,7 +87,7 @@ key `collection` (String), sort key `key` (String), on-demand billing. Minimal I
       "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem",
       "dynamodb:DescribeTable", "dynamodb:DescribeTimeToLive", "dynamodb:UpdateTimeToLive"
     ],
-    "Resource": "arn:aws:dynamodb:<region>:<account>:table/mcp-jira-oauth"
+    "Resource": "arn:aws:dynamodb:<region>:<account>:table/mcp-jira-confluence-oauth"
   }]
 }
 ```
