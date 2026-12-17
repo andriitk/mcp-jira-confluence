@@ -1,7 +1,7 @@
 # Deployment
 
-mcp-jira-confluence is built for a local agent harness, and the same container runs as a shared service. This page covers the
-image, local operation and the changes needed for each hosting model.
+mcp-jira-confluence is built for a local agent harness, and the same container runs as a shared service. This page
+covers the image, local operation and the changes needed for each hosting model.
 
 ## The image
 
@@ -31,8 +31,8 @@ docker build --target runtime -t mcp-jira-confluence .
 ## Local (Docker Compose)
 
 `just up <name>` wraps Docker Compose. It publishes the instance on `127.0.0.1:<port>`, gives it its own volume for
-OAuth state, and restarts it with Docker. Configuration is read from `~/.config/mcp-jira-confluence/<name>.env`. Each instance
-is a separate Compose project, so instances never share state.
+OAuth state, and restarts it with Docker. Configuration is read from `~/.config/mcp-jira-confluence/<name>.env`. Each
+instance is a separate Compose project, so instances never share state.
 
 ## Shared deployment: what changes
 
@@ -40,6 +40,7 @@ is a separate Compose project, so instances never share state.
 |---|---|
 | Serve over HTTPS and set `BASE_URL=https://jira-mcp.example.com` | OAuth redirects and token audiences are derived from it |
 | Add `https://jira-mcp.example.com/auth/callback` to the Atlassian app | Atlassian only redirects to registered callbacks |
+| Add the [Confluence scopes](../README.md#confluence) to the app and set `CONFLUENCE_ENABLED=true` | Optional: only if the team needs the Confluence tools |
 | Enable **Distribution** in the Atlassian app | Otherwise only the app owner can authorize it |
 | Set `JWT_SIGNING_KEY` | Tokens stay valid across restarts and replicas |
 | Set `ALLOWED_CLIENT_REDIRECT_URIS` | Limits which client callbacks may receive codes |
@@ -75,8 +76,8 @@ When the proxy sets `X-Forwarded-*` headers, set `FORWARDED_ALLOW_IPS` to the pr
 Run as many replicas as you like behind a load balancer, with shared state in Redis or DynamoDB. MCP requests are
 handled statelessly, so no sticky sessions are needed. Use `/health` for liveness and readiness probes.
 
-**DynamoDB.** The table (default `mcp-jira-confluence-oauth`) is created on first use. To create it yourself instead: partition
-key `collection` (String), sort key `key` (String), on-demand billing. Minimal IAM policy for the task role:
+**DynamoDB.** The table (default `mcp-jira-confluence-oauth`) is created on first use. To create it yourself instead:
+partition key `collection` (String), sort key `key` (String), on-demand billing. Minimal IAM policy for the task role:
 
 ```json
 {

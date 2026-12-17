@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "mcp-jira-confluence"
 version = "0.1.0"
-description = "A lightweight Jira and Confluence Cloud MCP server for agent harnesses: read issues and their attachments, comment, create. Per-user OAuth, one container per Jira site, runs locally or anywhere."
+description = "A lightweight Jira and Confluence Cloud MCP server for agent harnesses: read issues, their attachments and linked pages, comment, create. Per-user OAuth, one container per site, runs locally or anywhere."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Andrii Tkachuk" }]
 requires-python = ">=3.14"
-keywords = ["mcp", "model-context-protocol", "jira", "atlassian", "claude-code", "agents", "oauth"]
+keywords = ["mcp", "model-context-protocol", "jira", "confluence", "atlassian", "claude-code", "agents", "oauth"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

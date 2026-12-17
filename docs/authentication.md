@@ -1,7 +1,8 @@
 # Authentication
 
-mcp-jira-confluence implements the [MCP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization)
-flow towards your MCP client and Atlassian OAuth 2.0 (3LO) towards Jira. There are two OAuth relationships:
+mcp-jira-confluence implements the
+[MCP authorization](https://modelcontextprotocol.io/specification/latest/basic/authorization) flow towards your MCP
+client and Atlassian OAuth 2.0 (3LO) towards Jira and Confluence. There are two OAuth relationships:
 
 | | Your MCP client ↔ mcp-jira-confluence | mcp-jira-confluence ↔ Atlassian |
 |---|---|---|
@@ -25,7 +26,7 @@ sequenceDiagram
     M-->>C: 401 + OAuth metadata
     C->>M: Register client, start authorization (PKCE)
     M->>U: Consent page
-    U->>A: Log in (SSO) and pick the Jira site
+    U->>A: Log in (SSO) and pick the site
     A-->>M: Authorization code
     M->>A: Exchange code for tokens
     Note over M: Atlassian tokens stay on the server, encrypted
@@ -38,19 +39,21 @@ sequenceDiagram
 
 1. The client calls `/mcp` without a token and receives `401` with a link to the server's OAuth metadata.
 2. The client registers itself through dynamic client registration and starts an authorization request with PKCE.
-3. mcp-jira-confluence shows a consent page, so you can see which client is asking for access before anything else happens.
-4. You log in to Atlassian with your usual method (SSO, MFA) and choose the Jira site.
-5. mcp-jira-confluence exchanges the code for Atlassian tokens and stores them encrypted. It then issues its own token to the
-   client.
+3. mcp-jira-confluence shows a consent page, so you can see which client is asking for access before anything else
+   happens.
+4. You log in to Atlassian with your usual method (SSO, MFA) and choose the site.
+5. mcp-jira-confluence exchanges the code for Atlassian tokens and stores them encrypted. It then issues its own token
+   to the client.
 
 ## Every request
 
-- **Site pinning.** mcp-jira-confluence accepts an Atlassian token only if the token grants the Jira scopes on `JIRA_SITE_URL`.
-  A token for a different site is rejected even if it is otherwise valid. Verification results are cached for a few
-  minutes.
-- **Refresh.** Atlassian access tokens last one hour. mcp-jira-confluence refreshes them shortly before they expire and stores
-  the rotated refresh token. You stay signed in as long as the integration is used: Atlassian expires refresh tokens
-  after about 90 days of inactivity.
+- **Site pinning.** mcp-jira-confluence accepts an Atlassian token only if the token grants the Jira scopes on
+  `JIRA_SITE_URL`. A token for a different site is rejected even if it is otherwise valid. Verification results are
+  cached for a few minutes. Confluence scopes are checked separately: without them only the Confluence tools are
+  refused.
+- **Refresh.** Atlassian access tokens last one hour. mcp-jira-confluence refreshes them shortly before they expire
+  and stores the rotated refresh token. You stay signed in as long as the integration is used: Atlassian expires
+  refresh tokens after about 90 days of inactivity.
 - **Sign out.** Use your client's *Clear authentication* (in Claude Code: `/mcp`), or revoke the app under
   *Atlassian account → Security → Connected apps*.
 
@@ -60,13 +63,16 @@ sequenceDiagram
 |---|---|
 | `read:jira-work` | Read issues, comments, attachments; search |
 | `write:jira-work` | Add comments, create issues |
-| `read:jira-user` | Identify the signed-in user (`whoami`, assign to self) |
-| `read:page:confluence` | Read pages (only with `CONFLUENCE_ENABLED`, like the rest of the Confluence scopes) |
+| `read:jira-user` | Identify the signed-in user (`whoami`, assign to self), show names on Confluence pages |
+| `read:page:confluence` | Read pages |
 | `read:comment:confluence` | Read comment threads on pages |
 | `write:comment:confluence` | Comment on pages |
 | `read:attachment:confluence` | List the attachments of a page |
 | `search:confluence` | Search pages |
 | `offline_access` | Refresh tokens (requested automatically) |
+
+The `*:confluence` scopes are requested only with `CONFLUENCE_ENABLED=true`. Add them to the app before you
+turn it on.
 
 Use a **Resource-level** app. It limits each authorization to the one site the user selects.
 
@@ -103,5 +109,6 @@ protection in front of such URLs can reject server-side requests.
 |---|---|
 | Browser shows **Client Not Registered** with a URL client ID | The client cached a registration from an earlier configuration. Clear the client's saved authentication for this server and sign in again. If your client offers no such option, re-add the server; changing its URL or headers gives it a fresh registration |
 | **Login failed / site not granted** | You picked a different site on the Atlassian consent screen, or `JIRA_SITE_URL` does not match. Sign in again and pick the configured site |
+| **This sign-in does not cover Confluence** | You signed in before Confluence was turned on, or the app lacks one of the five scopes. Check the app, then clear the client's saved authentication and sign in again |
 | `401` on every call after a long break | The refresh token expired. Sign in again |
 | Atlassian asks for **admin approval** | Your organisation restricts user-installed OAuth apps; an admin has to allow the app |
