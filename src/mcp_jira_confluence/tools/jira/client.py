@@ -2,73 +2,17 @@
 
 from __future__ import annotations
 
-import asyncio
-from dataclasses import dataclass
-from typing import Any
-
-import httpx2
+from mcp_jira_confluence.tools.atlassian import AtlassianClient, AtlassianError
 
 API_GATEWAY = "https://api.atlassian.com/ex/jira"
 ISSUE_LIST_FIELDS = "summary,status,issuetype,priority,assignee,updated"
 MAX_COMMENTS = 500
-MAX_RETRY_AFTER_S = 10.0
+USERS_PER_REQUEST = 100
 
 
-class JiraError(Exception):
-    pass
-
-
-@dataclass(frozen=True)
-class Caller:
-    """Who is calling and where: built per request from the verified access token."""
-
-    token: str
-    cloud_id: str
-    site_url: str
-    account_id: str
-    name: str | None = None
-    email: str | None = None
-
-
-def _error_text(resp: httpx2.Response) -> str:
-    try:
-        body = resp.json()
-        messages = list(body.get("errorMessages", [])) + [f"{k}: {v}" for k, v in body.get("errors", {}).items()]
-        detail = "; ".join(messages) or resp.text[:500]
-    except ValueError:
-        detail = resp.text[:500]
-    hint = {
-        401: " (session expired; reconnect the MCP server to log in again)",
-        403: " (your Jira account lacks permission)",
-        404: " (does not exist, or is not visible to your account)",
-    }.get(resp.status_code, "")
-    return f"Jira API {resp.status_code}{hint}: {detail}"
-
-
-def _retry_after(resp: httpx2.Response) -> float:
-    """One bounded wait on 429; a longer limit surfaces as an error instead of a hung tool call."""
-    try:
-        return min(float(resp.headers.get("Retry-After", "2")), MAX_RETRY_AFTER_S)
-    except ValueError:
-        return 2.0
-
-
-class JiraClient:
-    def __init__(self, http: httpx2.AsyncClient, caller: Caller):
-        self._http = http
-        self.caller = caller
-        self._base = f"{API_GATEWAY}/{caller.cloud_id}"
-        self._auth = {"Authorization": f"Bearer {caller.token}"}
-
-    async def request(self, method: str, path: str, **kwargs: Any) -> Any:
-        headers = {**self._auth, "Accept": "application/json"}
-        resp = await self._http.request(method, f"{self._base}{path}", headers=headers, **kwargs)
-        if resp.status_code == 429:
-            await asyncio.sleep(_retry_after(resp))
-            resp = await self._http.request(method, f"{self._base}{path}", headers=headers, **kwargs)
-        if resp.is_error:
-            raise JiraError(_error_text(resp))
-        return resp.json() if resp.content else None
+class JiraClient(AtlassianClient):
+    product = "Jira"
+    gateway = API_GATEWAY
 
     # -- reads --------------------------------------------------------------------------------------
     async def myself(self) -> dict:
@@ -91,6 +35,20 @@ class JiraClient:
                 break
         return comments
 
+    async def get_remote_links(self, key: str) -> list[dict]:
+        """Web links and linked Confluence pages; Jira keeps them outside the issue's fields."""
+        return await self.request("GET", f"/rest/api/3/issue/{key}/remotelink") or []
+
+    async def user_names(self, account_ids: set[str]) -> dict[str, str]:
+        ids, names = sorted(account_ids), {}
+        for start in range(0, len(ids), USERS_PER_REQUEST):
+            batch = ids[start : start + USERS_PER_REQUEST]
+            page = await self.request(
+                "GET", "/rest/api/3/user/bulk", params={"accountId": batch, "maxResults": USERS_PER_REQUEST}
+            )
+            names |= {u["accountId"]: u["displayName"] for u in page.get("values", []) if u.get("displayName")}
+        return names
+
     async def search(self, jql: str, limit: int) -> list[dict]:
         page = await self.request(
             "GET", "/rest/api/3/search/jql", params={"jql": jql, "maxResults": limit, "fields": ISSUE_LIST_FIELDS}
@@ -107,12 +65,12 @@ class JiraClient:
         ) as resp:
             if resp.is_error:
                 await resp.aread()
-                raise JiraError(_error_text(resp))
+                raise self.error(resp)
             chunks, total = [], 0
             async for chunk in resp.aiter_bytes():
                 total += len(chunk)
                 if total > max_bytes:
-                    raise JiraError(f"Attachment is larger than {max_bytes // 1_000_000} MB; open it in Jira.")
+                    raise AtlassianError(f"Attachment is larger than {max_bytes // 1_000_000} MB; open it in Jira.")
                 chunks.append(chunk)
         return b"".join(chunks)
 

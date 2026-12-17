@@ -1,6 +1,6 @@
-# Instances live outside the repository: one env file per Jira site in $MCP_JIRA_HOME.
-config_dir := env("MCP_JIRA_HOME", home_directory() / ".config" / "mcp-jira")
-data_dir := env("MCP_JIRA_DATA", home_directory() / ".local" / "share" / "mcp-jira")
+# Instances live outside the repository: one env file per Jira site in $MCP_JIRA_CONFLUENCE_HOME.
+config_dir := env("MCP_JIRA_CONFLUENCE_HOME", home_directory() / ".config" / "mcp-jira-confluence")
+data_dir := env("MCP_JIRA_CONFLUENCE_DATA", home_directory() / ".local" / "share" / "mcp-jira-confluence")
 
 default:
 	@just --list --unsorted
@@ -36,7 +36,7 @@ logs name: (_compose name "logs -f")
 [group('instances')]
 [doc('list running instances')]
 ps:
-	docker ps --filter "name=mcp-jira-" --format "table {{{{.Names}}\t{{{{.Status}}\t{{{{.Ports}}"
+	docker ps --filter "name=mcp-jira-confluence-" --format "table {{{{.Names}}\t{{{{.Status}}\t{{{{.Ports}}"
 
 _compose name args:
 	#!/usr/bin/env bash
@@ -47,7 +47,7 @@ _compose name args:
 	downloads="{{data_dir}}/{{name}}/downloads"
 	mkdir -p "$downloads"
 	MCP_INSTANCE="{{name}}" MCP_PORT="$port" MCP_ENV_FILE="$file" MCP_DOWNLOADS="$downloads" \
-		docker compose -p "mcp-jira-{{name}}" {{args}}
+		docker compose -p "mcp-jira-confluence-{{name}}" {{args}}
 
 # ---- Development ----
 
@@ -69,4 +69,4 @@ lint:
 [group('dev')]
 [doc('build the runtime image')]
 build:
-	docker compose build mcp-jira
+	docker compose build mcp-jira-confluence

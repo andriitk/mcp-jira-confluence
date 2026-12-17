@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import adf
+from mcp_jira_confluence.tools import adf
 
 CUSTOM_FIELD_LIMIT = 3000
 SKIPPED_CUSTOM_FIELDS = {"rank", "development"}
@@ -49,7 +49,8 @@ def _plain(value: Any) -> str | None:
     return None
 
 
-def render_issue(issue: dict, comments: list[dict] | None, site_url: str) -> str:
+def render_issue(issue: dict, comments: list[dict] | None, remote_links: list[dict] | str, site_url: str) -> str:
+    """`remote_links` is the error text when Jira refused to list them."""
     key, fields, names = issue["key"], issue["fields"], issue.get("names", {})
     out = [f"# {key}: {fields.get('summary', '')}", f"URL: {site_url}/browse/{key}", ""]
 
@@ -111,6 +112,14 @@ def render_issue(issue: dict, comments: list[dict] | None, site_url: str) -> str
                 other, verb = link["inwardIssue"], link["type"].get("inward", "relates to")
             f = other.get("fields", {})
             out.append(f"- {verb} {other['key']} [{(f.get('status') or {}).get('name', '')}] {f.get('summary', '')}")
+
+    if isinstance(remote_links, str):
+        out += ["", "## Linked pages and web links", "", f"_Could not be loaded: {remote_links}_"]
+    elif remote_links:
+        out += ["", "## Linked pages and web links", ""]
+        for link in remote_links:
+            target = link.get("object") or {}
+            out.append(f"- {target.get('title') or 'Link'}: {target.get('url', '')}")
 
     attachments = fields.get("attachment") or []
     if attachments:

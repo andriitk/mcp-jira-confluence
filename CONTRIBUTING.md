@@ -4,7 +4,7 @@ Thanks for your interest. Bug reports, fixes and focused improvements are welcom
 
 ## Ground rules
 
-- **Keep the surface small.** New tools need a clear use case that the existing six cannot cover. Edit, transition
+- **Keep the surface small.** New tools need a clear use case that the existing ones cannot cover. Edit, transition
   and delete operations are out of scope by design.
 - **No secrets or private data** in code, tests, fixtures or issues. Use placeholders such as `acme.atlassian.net`.
 - **Behaviour is tested through the MCP interface.** Add or adjust tests alongside every change.

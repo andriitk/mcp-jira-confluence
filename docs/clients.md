@@ -1,6 +1,6 @@
 # Connecting MCP clients
 
-mcp-jira speaks MCP over Streamable HTTP at `<BASE_URL><BASE_API_PATH>/mcp`, for example
+mcp-jira-confluence speaks MCP over Streamable HTTP at `<BASE_URL><BASE_API_PATH>/mcp`, for example
 `http://localhost:8711/mcp`. Any client that supports OAuth for remote MCP servers discovers the sign-in flow on its
 own.
 
@@ -24,8 +24,8 @@ Claude Code has three registration scopes:
 | `project` | Everyone who clones the repository | `.mcp.json` committed to the repository |
 | `user` | Every project on your machine | Your user config |
 
-When you work with several Jira sites, register each instance with `local` scope in the projects that belong to
-that site. The agent then sees only the right Jira in each project, and nothing is written into the repositories:
+When you work with several Atlassian sites, register each instance with `local` scope in the projects that belong to
+that site. The agent then sees only the right site in each project, and nothing is written into the repositories:
 
 ```bash
 # Register jira-acme in every git repository under ~/work/acme

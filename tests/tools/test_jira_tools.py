@@ -43,6 +43,25 @@ async def test_get_issue_without_comments_skips_the_comment_call(mcp_client, jir
     assert not any("/comment" in str(r.url) for r in jira_api.requests)
 
 
+async def test_get_issue_lists_linked_pages(mcp_client, jira_api):
+    page = {"url": f"{SITE}/wiki/pages/viewpage.action?pageId=42", "title": "Page"}
+    jira_api.route("GET", "/issue/ABC-123/remotelink", lambda r: httpx2.Response(200, json=[{"id": 1, "object": page}]))
+    out = text_of(await call(mcp_client, "get_issue", {"issue_key": "ABC-123"}))
+    assert f"- Page: {SITE}/wiki/pages/viewpage.action?pageId=42" in out
+
+
+async def test_get_issue_survives_disabled_links(mcp_client, jira_api):
+    jira_api.route(
+        "GET",
+        "/issue/ABC-123/remotelink",
+        lambda r: httpx2.Response(403, json={"errorMessages": ["Issue linking is disabled"]}),
+    )
+    result = await call(mcp_client, "get_issue", {"issue_key": "ABC-123"})
+    assert not result.is_error
+    assert "Steps: open the app" in text_of(result)
+    assert "Issue linking is disabled" in text_of(result)
+
+
 async def test_get_issue_not_found_is_a_clean_error(mcp_client):
     result = await call(mcp_client, "get_issue", {"issue_key": "ABC-999"})
     assert result.is_error
@@ -58,7 +77,7 @@ async def test_get_issue_rejects_a_malformed_key(mcp_client, jira_api):
 
 
 async def test_rate_limit_is_retried_once(mcp_client, jira_api, monkeypatch):
-    monkeypatch.setattr("mcp_jira.tools.jira.client.MAX_RETRY_AFTER_S", 0)
+    monkeypatch.setattr("mcp_jira_confluence.tools.atlassian.MAX_RETRY_AFTER_S", 0)
     responses = iter([httpx2.Response(429, headers={"Retry-After": "1"}), httpx2.Response(200, json={"issues": []})])
     jira_api.route("GET", "/search/jql", lambda r: next(responses))
     result = await call(mcp_client, "search_issues", {"jql": "project = ABC"})

@@ -17,15 +17,18 @@ import pytest
 from fastmcp import Client
 from PIL import Image
 
-from mcp_jira.app import build_instructions, create_fastmcp_server
-from mcp_jira.misc import di
-from mcp_jira.settings import Settings
-from mcp_jira.tools import ALL_TOOLS
-from mcp_jira.tools.jira.client import API_GATEWAY, Caller
+from mcp_jira_confluence.app import build_instructions, create_fastmcp_server
+from mcp_jira_confluence.misc import di
+from mcp_jira_confluence.settings import Settings
+from mcp_jira_confluence.tools import ALL_TOOLS
+from mcp_jira_confluence.tools.atlassian import Caller
+from mcp_jira_confluence.tools.confluence.client import ConfluenceClient
+from mcp_jira_confluence.tools.jira.client import API_GATEWAY
 
 SITE = "https://acme.atlassian.net"
 CLOUD_ID = "11111111-2222-3333-4444-555555555555"
 BASE = f"{API_GATEWAY}/{CLOUD_ID}/rest/api/3"
+CONFLUENCE_BASE = f"{ConfluenceClient.gateway}/{CLOUD_ID}/wiki"
 
 Handler = Callable[[httpx2.Request], httpx2.Response]
 
@@ -101,6 +104,7 @@ class FakeJira:
         self.routes: dict[tuple[str, str], Handler] = {
             ("GET", f"{BASE}/issue/ABC-123"): lambda r: httpx2.Response(200, json=ISSUE),
             ("GET", f"{BASE}/issue/ABC-123/comment"): lambda r: httpx2.Response(200, json=COMMENTS),
+            ("GET", f"{BASE}/issue/ABC-123/remotelink"): lambda r: httpx2.Response(200, json=[]),
             ("GET", f"{BASE}/attachment/501"): lambda r: httpx2.Response(
                 200, json={"id": 501, "filename": "screen.png", "mimeType": "image/png", "size": 2048}
             ),
@@ -109,6 +113,9 @@ class FakeJira:
 
     def route(self, method: str, path: str, handler: Handler) -> None:
         self.routes[(method, f"{BASE}{path}")] = handler
+
+    def confluence(self, method: str, path: str, handler: Handler) -> None:
+        self.routes[(method, f"{CONFLUENCE_BASE}{path}")] = handler
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
         self.requests.append(request)
@@ -137,7 +144,13 @@ def settings(tmp_path: Path) -> Settings:
 @pytest.fixture
 def caller() -> Caller:
     return Caller(
-        token="t0k", cloud_id=CLOUD_ID, site_url=SITE, account_id="acc-1", name="Dana Dev", email="dana@example.com"
+        token="t0k",
+        cloud_id=CLOUD_ID,
+        site_url=SITE,
+        account_id="acc-1",
+        name="Dana Dev",
+        email="dana@example.com",
+        confluence=True,
     )
 
 
@@ -163,7 +176,7 @@ def stub_container(jira_api: FakeJira, settings: Settings, caller: Caller) -> It
 @pytest.fixture
 def mcp_server():
     return create_fastmcp_server(
-        title="mcp-jira-test",
+        title="mcp-jira-confluence-test",
         instructions=build_instructions("Acme", SITE, "Repos under ~/work/acme."),
         tools=ALL_TOOLS,
     )

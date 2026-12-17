@@ -10,12 +10,14 @@ import asyncio
 from fastmcp.dependencies import Depends
 from fastmcp.exceptions import ToolError
 
-from mcp_jira.misc.di import provide_jira_client, provide_settings
-from mcp_jira.settings import Settings
+from mcp_jira_confluence.misc.di import provide_jira_client, provide_settings
+from mcp_jira_confluence.settings import Settings
+from mcp_jira_confluence.tools import adf
+from mcp_jira_confluence.tools.atlassian import AtlassianError
 
-from . import adf, attachments, render
+from . import attachments, render
 from .attachments import Content
-from .client import JiraClient, JiraError
+from .client import JiraClient
 from .schemas import (
     AssignToMe,
     AttachmentId,
@@ -50,7 +52,8 @@ async def get_issue(
     jira: JiraClient = Depends(provide_jira_client),
 ) -> str:
     """Read one issue as Markdown: summary, status, people, parent, description, non-empty custom
-    fields (acceptance criteria, sprint, ...), subtasks, linked issues, attachments with ids, comments.
+    fields (acceptance criteria, sprint, ...), subtasks, linked issues, linked pages and
+    web links, attachments with ids, comments.
 
     ## Examples
     Good: get_issue("ABC-123") before planning work on that task.
@@ -59,9 +62,14 @@ async def get_issue(
     try:
         issue = await jira.get_issue(issue_key)
         comments = await jira.get_comments(issue_key) if include_comments else None
-    except JiraError as exc:
+    except AtlassianError as exc:
         raise ToolError(str(exc)) from exc
-    return render.render_issue(issue, comments, jira.caller.site_url)
+    # Sites can switch issue links off; the issue itself is still worth returning.
+    try:
+        links = await jira.get_remote_links(issue_key)
+    except AtlassianError as exc:
+        links = str(exc)
+    return render.render_issue(issue, comments, links, jira.caller.site_url)
 
 
 async def get_attachment(
@@ -79,7 +87,7 @@ async def get_attachment(
     try:
         meta = attachments.AttachmentMeta.from_api(await jira.attachment_meta(attachment_id))
         data = await jira.download_attachment(meta.id, attachments.MAX_DOWNLOAD_BYTES)
-    except JiraError as exc:
+    except AtlassianError as exc:
         raise ToolError(str(exc)) from exc
     saved_at = None
     if settings.downloads.directory is not None:
@@ -111,7 +119,7 @@ async def search_issues(
     """
     try:
         issues = await jira.search(jql, max_results)
-    except JiraError as exc:
+    except AtlassianError as exc:
         raise ToolError(str(exc)) from exc
     return render.render_search(issues, jira.caller.site_url)
 
@@ -134,7 +142,7 @@ async def add_comment(
         raise ToolError("Comment body is empty.")
     try:
         comment = await jira.add_comment(issue_key, adf.from_markdown(body))
-    except JiraError as exc:
+    except AtlassianError as exc:
         raise ToolError(str(exc)) from exc
     site = jira.caller.site_url
     return f"Comment {comment['id']} added: {site}/browse/{issue_key}?focusedCommentId={comment['id']}"
@@ -175,6 +183,6 @@ async def create_issue(
         fields["assignee"] = {"accountId": jira.caller.account_id}
     try:
         created = await jira.create_issue(fields)
-    except JiraError as exc:
+    except AtlassianError as exc:
         raise ToolError(str(exc)) from exc
     return f"Created {created['key']}: {jira.caller.site_url}/browse/{created['key']}"

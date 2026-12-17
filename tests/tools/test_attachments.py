@@ -3,7 +3,7 @@ import io
 import av
 from PIL import Image
 
-from mcp_jira.tools.jira.attachments import TEXT_LIMIT, AttachmentMeta, describe, safe_filename
+from mcp_jira_confluence.tools.jira.attachments import TEXT_LIMIT, AttachmentMeta, describe, safe_filename
 
 
 def meta(name: str, mime: str) -> AttachmentMeta:
@@ -71,7 +71,7 @@ def test_safe_filename_strips_paths_and_odd_characters():
 
 
 def test_gif_with_too_many_frames_falls_back_to_the_first(monkeypatch):
-    monkeypatch.setattr("mcp_jira.tools.jira.attachments.MAX_GIF_FRAMES", 5)
+    monkeypatch.setattr("mcp_jira_confluence.tools.jira.attachments.MAX_GIF_FRAMES", 5)
     out = describe(meta("bomb.gif", "image/gif"), gif_bytes(10), None, max_frames=4)
     assert "too many to sample" in out[0].text
     assert kinds(out).count("image") == 1

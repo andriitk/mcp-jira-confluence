@@ -28,7 +28,7 @@ def _normalize_url(value: str) -> str:
 class MiscSettings(BaseSettings):
     environment: str = Field(alias="ENVIRONMENT", default="local")
     """'local' = human-readable logs; anything else = JSON logs."""
-    title: str = "mcp-jira"
+    title: str = "mcp-jira-confluence"
     base_api_path: str = Field(alias="BASE_API_PATH", default="")
     """Mount prefix, e.g. '/api/jira' behind a shared ingress. Empty = /mcp and /health at the root."""
     base_url: str = Field(alias="BASE_URL", default="http://localhost:8000")
@@ -71,6 +71,8 @@ class AtlassianSettings(BaseSettings):
     client_secret: SecretStr = Field(alias="ATLASSIAN_CLIENT_SECRET", default=SecretStr(""))
     site_url: str = Field(alias="JIRA_SITE_URL", default="")
     """https://<your-site>.atlassian.net"""
+    confluence_enabled: bool = Field(alias="CONFLUENCE_ENABLED", default=False)
+    """Also offer the Confluence tools for the same site. The OAuth app needs the Confluence scopes first."""
     consent: Literal["always", "remember"] = Field(alias="OAUTH_CONSENT", default="always")
     """Show this server's consent screen on every client authorization (safest), or remember approved
     clients."""
@@ -121,7 +123,7 @@ class StorageSettings(BaseSettings):
     python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'"""
     redis_url: SecretStr = Field(alias="OAUTH_REDIS_URL", default=SecretStr(""))
     """redis://host:6379/0 or rediss:// for TLS."""
-    dynamodb_table: str = Field(alias="OAUTH_DYNAMODB_TABLE", default="mcp-jira-oauth")
+    dynamodb_table: str = Field(alias="OAUTH_DYNAMODB_TABLE", default="mcp-jira-confluence-oauth")
     """Created on first use if missing (needs dynamodb:CreateTable); otherwise create it beforehand."""
     dynamodb_region: str = Field(alias="OAUTH_DYNAMODB_REGION", default="")
     """Empty = the AWS SDK default (AWS_REGION, instance metadata, ...)."""

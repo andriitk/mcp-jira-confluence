@@ -8,14 +8,15 @@ from cryptography.fernet import Fernet
 from fastmcp.exceptions import ToolError
 from key_value.aio.wrappers.encryption import FernetEncryptionWrapper
 
-from mcp_jira.auth.atlassian import (
+from mcp_jira_confluence.auth.atlassian import (
+    CONFLUENCE_SCOPES,
     RESOURCES_URL,
     AtlassianTokenVerifier,
     build_atlassian_provider,
     build_client_storage,
     current_caller,
 )
-from mcp_jira.settings import Settings
+from mcp_jira_confluence.settings import Settings
 from tests.conftest import CLOUD_ID, SITE
 
 JIRA = ["read:jira-work", "write:jira-work", "read:jira-user"]
@@ -71,6 +72,23 @@ async def test_token_is_rejected(token, sites):
     assert await verifier.verify_token(token) is None
 
 
+async def test_site_listed_once_per_product_resolves_in_any_order():
+    entries = [{**SITE_ENTRY, "scopes": list(CONFLUENCE_SCOPES)}, SITE_ENTRY]
+    for sites in (entries, entries[::-1]):
+        token = await AtlassianTokenVerifier(site_url=SITE, http=fake_atlassian(sites)).verify_token("good")
+        assert token is not None
+        assert token.claims["confluence"] is True
+        assert set(token.scopes) == {*JIRA, *CONFLUENCE_SCOPES}
+
+
+@pytest.mark.parametrize("extra", [[], list(CONFLUENCE_SCOPES[:2])])
+async def test_sign_in_without_full_confluence_access_keeps_jira(extra):
+    site = {**SITE_ENTRY, "scopes": [*JIRA, *extra]}
+    token = await AtlassianTokenVerifier(site_url=SITE, http=fake_atlassian([site])).verify_token("good")
+    assert token is not None
+    assert token.claims["confluence"] is False
+
+
 def test_no_access_token_means_not_signed_in():
     with pytest.raises(ToolError, match="Not signed in"):
         current_caller()
@@ -99,6 +117,12 @@ async def test_provider_sends_atlassian_specific_authorize_parameters():
     assert query["redirect_uri"] == ["http://localhost:8711/auth/callback"]
     assert set(query["scope"][0].split()) == {*JIRA, "offline_access"}
     assert "code_challenge" not in query  # PKCE stays between the MCP client and this server
+
+
+async def test_confluence_scopes_are_requested_only_when_enabled():
+    provider = build_atlassian_provider(configured(CONFLUENCE_ENABLED=True))
+    query = parse_qs(urlparse(provider._build_upstream_authorize_url("txn", {})).query)
+    assert set(query["scope"][0].split()) == {*JIRA, *CONFLUENCE_SCOPES, "offline_access"}
 
 
 def test_file_storage_is_fastmcps_default():

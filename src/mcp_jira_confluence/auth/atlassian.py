@@ -18,14 +18,21 @@ from fastmcp.server.dependencies import get_access_token
 from fastmcp.utilities.token_cache import TokenCache
 from loguru import logger
 
-from mcp_jira.settings import Settings
-from mcp_jira.tools.jira.client import API_GATEWAY, Caller
+from mcp_jira_confluence.settings import Settings
+from mcp_jira_confluence.tools.atlassian import Caller
+from mcp_jira_confluence.tools.jira.client import API_GATEWAY
 
 AUTHORIZE_URL = "https://auth.atlassian.com/authorize"
 TOKEN_URL = "https://auth.atlassian.com/oauth/token"  # noqa: S105 - endpoint URL, not a secret
 RESOURCES_URL = "https://api.atlassian.com/oauth/token/accessible-resources"
 JIRA_SCOPES = ("read:jira-work", "write:jira-work", "read:jira-user")
-REQUESTED_SCOPES = (*JIRA_SCOPES, "offline_access")
+CONFLUENCE_SCOPES = (
+    "read:page:confluence",
+    "read:comment:confluence",
+    "write:comment:confluence",
+    "read:attachment:confluence",
+    "search:confluence",
+)
 VERIFY_CACHE_TTL_S = 300
 
 
@@ -34,6 +41,8 @@ class AtlassianTokenVerifier(TokenVerifier):
 
     Atlassian access tokens cannot be verified offline, so verification asks Atlassian which sites
     the token reaches and who the user is there. Successful results are cached briefly.
+
+    Confluence scopes are noted but not required, so a sign-in without them keeps its Jira tools.
     """
 
     def __init__(self, *, site_url: str, http: httpx2.AsyncClient | None = None):
@@ -52,14 +61,17 @@ class AtlassianTokenVerifier(TokenVerifier):
             if resources.status_code != 200:
                 return None
             sites = resources.json()
-            site = next((s for s in sites if s.get("url", "").rstrip("/").lower() == self._site_url), None)
-            if site is None:
+            # Atlassian may list one site several times with the same id, once per product.
+            entries = [s for s in sites if s.get("url", "").rstrip("/").lower() == self._site_url]
+            site = next((s for s in entries if set(JIRA_SCOPES) <= set(s.get("scopes", []))), None)
+            if not entries:
                 granted = ", ".join(s.get("url", "?") for s in sites) or "none"
                 logger.warning(f"Token does not grant {self._site_url} (granted: {granted})")
                 return None
-            if not set(JIRA_SCOPES) <= set(site.get("scopes", [])):
-                logger.warning(f"Token lacks Jira scopes on {self._site_url}: {site.get('scopes')}")
+            if site is None:
+                logger.warning(f"Token lacks Jira scopes on {self._site_url}: {[s.get('scopes') for s in entries]}")
                 return None
+            scopes = {scope for s in entries if s["id"] == site["id"] for scope in s.get("scopes", [])}
             me = await self._http.get(f"{API_GATEWAY}/{site['id']}/rest/api/3/myself", headers=headers)
             if me.status_code != 200:
                 return None
@@ -67,7 +79,7 @@ class AtlassianTokenVerifier(TokenVerifier):
             result = AccessToken(
                 token=token,
                 client_id=user["accountId"],
-                scopes=list(site["scopes"]),
+                scopes=sorted(scopes),
                 expires_at=None,
                 subject=user["accountId"],
                 claims={
@@ -76,6 +88,7 @@ class AtlassianTokenVerifier(TokenVerifier):
                     "account_id": user["accountId"],
                     "name": user.get("displayName"),
                     "email": user.get("emailAddress"),
+                    "confluence": set(CONFLUENCE_SCOPES) <= scopes,
                 },
             )
         except (httpx2.HTTPError, ValueError, KeyError) as exc:
@@ -100,6 +113,7 @@ def current_caller() -> Caller:
         account_id=claims["account_id"],
         name=claims.get("name"),
         email=claims.get("email"),
+        confluence=claims.get("confluence", False),
     )
 
 
@@ -132,6 +146,7 @@ def build_client_storage(settings: Settings):
 
 def build_atlassian_provider(settings: Settings) -> OAuthProxy:
     atlassian = settings.atlassian
+    scopes = (*JIRA_SCOPES, *(CONFLUENCE_SCOPES if atlassian.confluence_enabled else ()), "offline_access")
     return OAuthProxy(
         upstream_authorization_endpoint=AUTHORIZE_URL,
         upstream_token_endpoint=TOKEN_URL,
@@ -145,7 +160,7 @@ def build_atlassian_provider(settings: Settings) -> OAuthProxy:
         extra_authorize_params={
             "audience": "api.atlassian.com",
             "prompt": "consent",
-            "scope": " ".join(REQUESTED_SCOPES),
+            "scope": " ".join(scopes),
         },
         forward_pkce=False,
         forward_resource=False,
